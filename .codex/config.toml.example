@@ -1,0 +1,11 @@
+# Copy this to ~/.codex/config.toml or .codex/config.toml, update the paths,
+# then restart Codex. The config.toml file is ignored by Git.
+[mcp_servers.oci_log_analytics]
+command = "java"
+args = ["-jar", "C:\\absolute\\path\\to\\oci-log-analytics-mcp\\target\\oci-log-analytics-mcp-0.1.0.jar"]
+cwd = "C:\\absolute\\path\\to\\oci-log-analytics-mcp"
+startup_timeout_sec = 20
+tool_timeout_sec = 330
+
+[mcp_servers.oci_log_analytics.env]
+MCP_ENV_FILE = "C:\\absolute\\path\\to\\oci-log-analytics-mcp\\.env"

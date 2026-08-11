@@ -1,0 +1,12 @@
+# Build and IDE output
+target/
+.idea/
+*.iml
+
+# Local credentials and MCP client configuration
+.env
+.codex/config.toml
+
+# Operating system files
+.DS_Store
+Thumbs.db
