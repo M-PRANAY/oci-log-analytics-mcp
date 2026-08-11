@@ -5,18 +5,32 @@ A small, read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.i
 > [!IMPORTANT]
 > This is an independent, community-maintained project. It is **not** an official Oracle MCP server and is not endorsed, supported, or maintained by Oracle.
 
-## What it provides
+## Tools
 
-`query_log_analytics` runs an OCI Log Analytics query for an explicit UTC time window. It accepts:
+The server never changes OCI data. It provides two read-only Log Analytics operations.
+
+### `search_log_analytics`
+
+Runs a synchronous OCI Log Analytics search and returns the matching records directly to the MCP client. OCI supports a maximum of 2,001 records for this method; use export for larger result sets.
 
 | Argument | Required | Description |
 | --- | --- | --- |
 | `query` | Yes | OCI Log Analytics query string |
 | `startTime` | Yes | Inclusive ISO-8601 UTC timestamp, e.g. `2025-01-20T05:20:29Z` |
 | `endTime` | Yes | Exclusive ISO-8601 UTC timestamp |
-| `maxResults` | No | Result limit, capped by `OCI_LOG_MAX_RESULTS` |
+| `maxResults` | No | Result limit, capped by `OCI_LOG_MAX_RESULTS` (maximum 2,001) |
 
-The server never changes OCI data. It only calls the Log Analytics query API.
+### `export_log_analytics`
+
+Streams an OCI Log Analytics export into a local file and returns its absolute path, file size, and OCI request ID. This is intended for large result sets that exceed the search method’s synchronous ceiling. It writes to `OCI_EXPORT_DIRECTORY`, which defaults to the Git-ignored `exports` directory.
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `query` | Yes | OCI Log Analytics query string |
+| `startTime` | Yes | Inclusive ISO-8601 UTC timestamp |
+| `endTime` | Yes | Exclusive ISO-8601 UTC timestamp |
+| `format` | No | `JSON` (default) or `CSV` |
+| `maxRecords` | No | Number of records to export; defaults to and is capped at 1,000,000 |
 
 ## Prerequisites
 
@@ -28,7 +42,7 @@ The server never changes OCI data. It only calls the Log Analytics query API.
 ## Install from GitHub
 
 ```powershell
-git clone https://github.com/YOUR-ORG/oci-log-analytics-mcp.git
+git clone https://github.com/M-PRANAY/oci-log-analytics-mcp.git
 cd oci-log-analytics-mcp
 Copy-Item .env.example .env
 # Edit .env with your OCI values, then:
@@ -65,7 +79,7 @@ For another STDIO MCP client, use the same `java -jar ...` command and set `MCP_
 
 > Query Log Analytics for errors in the last hour. Use `startTime` and `endTime` in UTC, and limit the result to 100 records.
 
-Your client will select `query_log_analytics` and send the Log Analytics query plus the timestamps.
+Your client will select `search_log_analytics` for a small, interactive result set, or `export_log_analytics` when it needs a local JSON or CSV export.
 
 ## Develop and verify
 
